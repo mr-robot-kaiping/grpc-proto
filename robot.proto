@@ -1,0 +1,30 @@
+syntax = "proto3";
+
+package RobotStream;
+
+// Robot sends telemetry/video to server; server sends commands
+service RobotControl {
+  rpc CommandStream (stream RobotReply) returns (stream RobotRequest);
+}
+
+// Unified message from Robot to Server
+message RobotReply {
+  // robot_id identifies which physical robot is sending the data
+  string robot_id = 1; 
+
+  oneof payload {
+    string status = 2;      // Text updates (e.g., "Motion Enabled")
+    VideoFrame video = 3;   // Hardware-encoded H.264 video data
+  }
+}
+
+message VideoFrame {
+  string stream_id = 1;    // e.g., "front_camera", "depth_camera"
+  bytes data = 2;          // The GStreamer H.264 bits
+  int64 timestamp_ms = 3;  // Hardware timestamp
+}
+
+// Message from Server (Dashboard) to Robot
+message RobotRequest {
+  string command = 1;      // e, d, w, s, v, etc.
+}
